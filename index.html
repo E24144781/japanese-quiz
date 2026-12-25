@@ -252,17 +252,27 @@ function start(){
 }
 function review(){const m=load('wrong',{});play(shuffle(W.filter(w=>m[w.id])),'錯題複習')}
 function play(q,name){G={q,name,i:0,ok:0,bad:[],done:false,saved:false};ask()}
+function say(w){
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(w.k=='は'?'ハ':w.k.replace(/[（）～]/g,''));
+ u.lang='ja-JP';u.rate=.85;
+ const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith('ja'));
+ if(v)u.voice=v;
+ speechSynthesis.speak(u);
+}
 function ask(){
  const w=G.q[G.i];G.done=false;
  app.innerHTML=`<small>${G.name}｜第 ${G.i+1} / ${G.q.length} 題｜對 ${G.ok}　錯 ${G.bad.length}</small>
  <div class="sheet" id="sheet">${esc(mode=='type'?w.z:w.k)}</div>
- ${mode=='type'?`<input id="ans" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入日文後按 Enter"><button class="go" id="send">送出答案</button>`:'<div id="opts"></div>'}
+ ${mode=='type'?`<input id="ans" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入日文後按 Enter"><button class="go" id="send">送出答案</button>`:'<button class="go" id="play">🔊 再聽一次</button><div id="opts" style="margin-top:8px"></div>'}
  <div id="fb" aria-live="polite"></div><button class="go" onclick="finish()">結束本輪</button>`;
  if(mode=='type'){
   const a=$('#ans');a.focus();
   $('#send').onclick=()=>{if(a.value.trim())judge(a.value.trim(),[...forms(w.k),...forms(w.j)].includes(norm(a.value)))};
   a.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();$('#send').click()}};
  }else{
+  $('#play').onclick=()=>say(w);say(w);
   const seen=new Set([base(w.z)]),o=[w.z];
   for(const x of [...shuffle(G.q),...shuffle(W)]){if(o.length>3)break;if(!seen.has(base(x.z))){seen.add(base(x.z));o.push(x.z)}}
   for(const z of shuffle(o)){const b=document.createElement('button');b.textContent=z;
@@ -297,4 +307,4 @@ function history_(){
 home();
 </script>
 </body>
-</html>
+</html></html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>丸つけ｜日文單字練習 第11～13課</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b4f;--sub:#66708a;--line:#c9d8d0;--teal:#1f7a68;--red:#d63a2f;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#141a26;--card:#1d2534;--ink:#e8ecf5;--sub:#9aa5bd;--line:#35425a;--teal:#4cbca4;--red:#ff7266}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Noto Sans JP",system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 48px}
+h1{font-family:"Noto Serif JP",serif;margin:0 0 12px;border-bottom:4px double var(--teal)}
+h2{font-size:1.05rem;margin:18px 0 6px}
+button,input{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:10px 14px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.on{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.go{width:100%;margin-top:14px;font-weight:700;border-color:var(--teal)}
+.sheet{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:36px 16px;text-align:center;font:700 1.8rem/1.5 "Noto Serif JP",serif;margin:12px 0}
+.mark{position:absolute;inset:0;display:grid;place-items:center;font:400 8rem/1 sans-serif;color:var(--red);opacity:.3;pointer-events:none}
+#opts{display:grid;gap:8px}
+input{width:100%}
+.ok{border-color:var(--teal);border-width:3px}.ng{border-color:var(--red);border-width:3px}
+.red{color:var(--red)}small{color:var(--sub)}
+li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>丸つけ 單字練習</h1>
+<div id="app"></div>
+</main>
+<script>
+// 格式：假名|漢字・原文|中文　（新增單字照此格式加一行）
+const RAW={
+11:`は|歯|牙齒
+みがきます|磨きます|刷（牙）
+すわります|座ります|坐
+シャワー||淋浴
+あびます|浴びます|淋（浴）
+あらいます|洗います|洗
+ジョギングします||慢跑
+おふろ|お風呂|澡盆、浴缸
+あつまります|集まります|聚集
+なまえ|名前|名字
+コート||大衣
+（コートを）かけます||掛（大衣）
+かします|貸します|借出
+どうも||實在、太、真
+てつだいます|手伝います|幫忙（動詞）
+ゆっくり||慢慢地
+どれか||很多東西中的其中一個
+みせます|見せます|給人看
+にく|肉|肉
+うすい||薄的
+りっぱな|立派な|華麗的
+まずい||不好吃
+けしき|景色|景色
+うつくしい|美しい|漂亮的
+かれ|彼|他
+だいこん|大根|蘿蔔
+おじ||伯伯、叔叔
+むぎちゃ|麦茶|麥茶
+ウーロンちゃ|ウーロン茶|烏龍茶
+そつぎょうしき|卒業式|畢業典禮
+え||唉！
+ほら||你看（喚起注意）
+はいしゃ|歯医者|牙醫
+えきまえ|駅前|站前
+びよういん|美容院|美容院
+たいそうします|体操します|做體操
+どうりょう|同僚|同事
+はります||貼
+きっぷ|切符|車票
+ボタン||按鈕
+おします|押します|按
+コンサート||音樂會（concert）
+せんこうします|専攻します|主修
+けいえい|経営|經營
+せんもんがっこう|専門学校|專門學校
+くちぶえ|口笛|口哨
+ふきます|吹きます|吹
+はなうた|鼻歌|用鼻子哼歌
+じゅんび|準備|準備
+ひ|日|日子
+ビール||啤酒
+えだまめ|枝豆|毛豆
+さいこうな|最高な|最棒的
+なべ||火鍋
+さくら|桜|櫻花
+チャーハン||炒飯
+どれくらい||大約多久
+ところ||地方
+あんないします|案内します|帶路、陪同遊覽
+でも||可是`,
+12:`たばこ||香菸
+すいます|吸います|抽、吸（菸）
+いらっしゃいませ||歡迎光臨
+ごちゅうもん|ご注文|您的點餐
+おきまりでしょうか|お決まりでしょうか|決定了嗎？
+きまります|決まります|決定（自動詞）
+ほんじつ|本日|今天（鄭重說法）
+ランチ||午餐、簡餐
+ピザ||比薩
+さわぎます|騒ぎます|吵鬧
+おきます|置きます|放置
+かべ|壁|牆壁
+とめます|止めます|停（車）
+ボール||球
+しけん|試験|考試
+けっせきします|欠席します|缺席
+あと||之後
+はじめ||開頭、開始
+さわります|触ります|觸摸
+もの||東西
+あつめます|集めます|收集
+けします|消します|關掉（電器）
+おなか||肚子
+すきます||（肚子）餓
+ねむい|眠い|睏的
+のど||喉嚨
+かわきます|渇きます|渴
+クーラー||冷氣機
+かぎ||鑰匙
+（かぎを）かけます||上鎖
+ドア||門
+しめます|閉めます|關（門、窗）
+しゅっちょう|出張|出差
+スピーチ||演講
+たのみます|頼みます|請託
+わたります|渡ります|橫越
+かよいます|通います|定期往返
+しょうめいしゃしん|証明写真|證件照
+かたづけます|片付けます|整理
+ならびます|並びます|排列
+ちゅうしゃじょう|駐車場|停車場
+おさきにしつれいします|お先に失礼します|先告辭了
+しあい|試合|比賽
+けが|怪我|受傷
+むり|無理|勉強（名詞）
+オレンジジュース||橘子汁
+なんでも|何でも|什麼東西都
+ぺこぺこな||（肚子）非常餓
+てんぷらそば|天ぷらそば|天婦羅蕎麥麵
+たぬきうどん||加麵衣屑的烏龍麵
+ミックスピザ||什錦比薩
+シーフードピザ||海鮮比薩
+オムライス||蛋包飯
+かつどん|かつ丼|豬排蓋飯
+おやこどん|親子丼|雞肉雞蛋蓋飯
+あっ||哎！
+～めいさま|～名様|～位（客人）
+いいですか||可以嗎？
+かしこまりました||知道了（鄭重）`,
+13:`インフルエンザ||流行性感冒
+ちゅうしゃ|注射|打針
+どうしても||無論如何
+すてます|捨てます|丟
+ぬぎます|脱ぎます|脫
+さきに|先に|先（副詞）
+（クーラーを）つけます||開（冷氣）
+まちあわせ|待ち合わせ|等候會面
+おくれます|遅れます|遲到
+スニーカー||運動鞋
+せき|席|座位
+たちます|立ちます|站、離（席）
+すぐに||立刻、馬上
+けんさ|検査|檢查
+プリント||講義
+とおります|通ります|經過
+つります|釣ります|釣（魚）
+ろうか|廊下|走廊
+いけ|池|水池
+はなび|花火|煙火
+さき|先|前面（名詞）
+てつだい|手伝い|幫忙（名詞）
+きょうかしょ|教科書|教科書
+クラス||班級
+おんがくかい|音楽会|音樂會（音楽会）
+マナー||禮儀
+ロビー||大廳
+ぜったい|絶対|絕對
+とちゅう|途中|中途
+こえ|声|聲音（人、動物）
+あまります|余ります|剩餘
+うごかします|動かします|移動、搬動（他動詞）
+とまります|泊まります|投宿
+なおります|直ります|修復
+しらせます|知らせます|通知
+きめます|決めます|決定（他動詞）
+きがえます|着替えます|換（衣服）
+うごきます|動きます|動（自動詞）
+とどきます|届きます|送達
+しょうかいします|紹介します|介紹
+れんらくします|連絡します|聯絡
+ていしゅつします|提出します|提出
+よわい|弱い|不擅長
+むりな|無理な|勉強（な形容詞）
+どうぞ||請
+ほかのひと|他の人|其他人
+ぜんいん|全員|全部人員
+そろいます||到齊
+そうたいします|早退します|早退
+しんせい|申請|申請
+もどります|戻ります|返回
+せつめいかい|説明会|說明會
+けんこうしんだん|健康診断|健康檢查
+どちらでも||哪一個都（二選一）
+どこでも||哪裡都
+いつでも||什麼時候都
+ばしょ|場所|場所
+どうしたんですか||怎麼了呢？
+いたい|痛い|痛的
+ねつ|熱|發燒
+はちどごぶ|8度5分|38度半
+ええっ||呃！（驚訝）
+～ぶん|～分|～份
+おだいじに|お大事に|請保重`};
+const W=Object.entries(RAW).flatMap(([l,t])=>t.split('\n').map(s=>{const[k,j,z]=s.split('|');return{id:l+k,l,k,j,z}}));
+
+const mem={};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??mem[k]??d}catch{return mem[k]??d}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const full=w=>w.k+(w.j&&w.j!==w.k?`（${w.j}）`:'');
+const norm=s=>s.normalize('NFKC').replace(/[\s~〜～。、.!?()]/g,'');
+const forms=s=>s?[norm(s),norm(s.normalize('NFKC').replace(/\(.*?\)/g,''))]:[];
+const base=z=>z.replace(/（.*?）/g,'');
+let lessons=['11'],mode='type',count=0,G;
+
+const btn=(label,on,act)=>`<button class="${on?'on':''}" aria-pressed="${!!on}" onclick="${act}">${label}</button>`;
+function home(){
+ G=null;
+ const pool=W.filter(w=>lessons.includes(w.l)), wrong=load('wrong',{}), nw=W.filter(w=>wrong[w.id]).length;
+ app.innerHTML=`<h2>範圍（可複選）</h2><div class="row">${['11','12','13'].map(l=>btn(`第${l}課`,lessons.includes(l),`pick('${l}')`)).join('')}</div>
+ <h2>題型</h2><div class="row">${btn('看中文打日文',mode=='type',"mode='type';home()")}${btn('看日文選中文',mode=='pick',"mode='pick';home()")}</div>
+ ${lessons.length>1?`<h2>題數</h2><div class="row">${[0,10,20,30,50].map(n=>btn(n||'全部',count==n,`count=${n};home()`)).join('')}<input type="number" min="1" max="${pool.length}" placeholder="自訂題數" value="${[0,10,20,30,50].includes(count)?'':count}" onchange="count=Math.max(0,Math.floor(+this.value)||0);home()"></div>`:''}
+ <button class="go on" onclick="start()" ${pool.length?'':'disabled'}>開始（${lessons.length>1&&count?Math.min(count,pool.length):pool.length} 題）</button>
+ <button class="go" onclick="review()" ${nw?'':'disabled'}>複習錯題（${nw} 個）</button>
+ <button class="go" onclick="history_()">遊戲紀錄</button>
+ <p><small>打字題可打假名或漢字，外來語請用片假名。錯題連續答對 2 次就會移出複習清單。</small></p>`;
+}
+function pick(l){lessons=lessons.includes(l)?lessons.filter(x=>x!=l):[...lessons,l].sort();home()}
+function start(){
+ let q=shuffle(W.filter(w=>lessons.includes(w.l)));
+ if(lessons.length>1&&count)q=q.slice(0,count);
+ play(q,`第${lessons.join('、')}課`);
+}
+function review(){const m=load('wrong',{});play(shuffle(W.filter(w=>m[w.id])),'錯題複習')}
+function play(q,name){G={q,name,i:0,ok:0,bad:[],done:false,saved:false};ask()}
+function ask(){
+ const w=G.q[G.i];G.done=false;
+ app.innerHTML=`<small>${G.name}｜第 ${G.i+1} / ${G.q.length} 題｜對 ${G.ok}　錯 ${G.bad.length}</small>
+ <div class="sheet" id="sheet">${esc(mode=='type'?w.z:w.k)}</div>
+ ${mode=='type'?`<input id="ans" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入日文後按 Enter"><button class="go" id="send">送出答案</button>`:'<div id="opts"></div>'}
+ <div id="fb" aria-live="polite"></div><button class="go" onclick="finish()">結束本輪</button>`;
+ if(mode=='type'){
+  const a=$('#ans');a.focus();
+  $('#send').onclick=()=>{if(a.value.trim())judge(a.value.trim(),[...forms(w.k),...forms(w.j)].includes(norm(a.value)))};
+  a.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();$('#send').click()}};
+ }else{
+  const seen=new Set([base(w.z)]),o=[w.z];
+  for(const x of [...shuffle(G.q),...shuffle(W)]){if(o.length>3)break;if(!seen.has(base(x.z))){seen.add(base(x.z));o.push(x.z)}}
+  for(const z of shuffle(o)){const b=document.createElement('button');b.textContent=z;
+   b.onclick=()=>{b.classList.add(z==w.z?'ok':'ng');[...$('#opts').children].forEach(c=>{if(c.textContent==w.z)c.classList.add('ok')});judge(z,z==w.z)};
+   $('#opts').append(b)}
+ }
+}
+function judge(input,ok){
+ if(G.done)return;G.done=true;
+ const w=G.q[G.i],m=load('wrong',{});
+ if(ok){G.ok++;if(m[w.id]&&++m[w.id]>2)delete m[w.id]}
+ else{G.bad.push({q:mode=='type'?w.z:w.k,you:input,a:`${full(w)}＝${w.z}`});m[w.id]=1}
+ save('wrong',m);
+ document.querySelectorAll('#opts button,#ans,#send').forEach(e=>e.disabled=true);
+ $('#sheet').insertAdjacentHTML('beforeend',`<span class="mark">${ok?'○':'✕'}</span>`);
+ $('#fb').innerHTML=`<h2 class="${ok?'':'red'}">${ok?'答對了':'答錯了'}</h2><p>正確答案：<b>${esc(full(w))}</b>＝${esc(w.z)}</p><button class="go on" id="next">${G.i+1<G.q.length?'下一題':'看結果'}</button>`;
+ const n=$('#next');n.onclick=()=>{++G.i<G.q.length?ask():finish()};n.focus();
+}
+const list=bad=>bad.length?`<ul>${bad.map(b=>`<li>${esc(b.q)}<br><span class="red">你答：${esc(b.you)}</span><br>正解：${esc(b.a)}</li>`).join('')}</ul>`:'<p>沒有答錯。</p>';
+function finish(){
+ const n=G.ok+G.bad.length;
+ if(!n)return home();
+ if(!G.saved){G.saved=true;const h=load('hist',[]);h.unshift({t:new Date().toLocaleString('zh-TW'),name:G.name,mode:mode=='type'?'打字':'選擇',ok:G.ok,bad:G.bad});save('hist',h.slice(0,30))}
+ app.innerHTML=`<div class="sheet">${G.ok} / ${n}</div><h2>本輪答錯</h2>${list(G.bad)}<button class="go on" onclick="home()">回首頁</button>`;
+}
+function history_(){
+ const h=load('hist',[]);
+ app.innerHTML=`<button onclick="home()">回首頁</button><h2>最近 30 次紀錄</h2>${h.map(r=>`<details><summary>${esc(r.t)}　${esc(r.name)}（${r.mode}）對 ${r.ok}／錯 ${r.bad.length}</summary>${list(r.bad)}</details>`).join('')||'<p>還沒有紀錄，先玩一輪吧。</p>'}
+ <button class="go" id="clr">清除紀錄與錯題</button>`;
+ let sure=false;$('#clr').onclick=e=>{if(!sure){sure=true;e.target.textContent='再按一次確定清除';return}save('hist',[]);save('wrong',{});history_()};
+}
+home();
+</script>
+</body>
+</html>

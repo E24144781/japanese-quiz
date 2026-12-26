@@ -394,20 +394,29 @@ const rows=t=>t.split('\n').map(s=>s.split('|'));
 const MODEL='gemini-3.5-flash-lite';
 function verbItem([k,j,z,g]){const a=conj(k,g),b=conj(j,g),two=i=>a[i]+(b[i]!=a[i]?`（${b[i]}）`:'');return{id:'v:'+j,q:`${k}${j!=k?`（${j}）`:''}`,sub:z,te:[a[0],b[0]],nai:[a[1],b[1]],ans:`て形 ${two(0)}／ない形 ${two(1)}　第${'一二三'[g-1]}類`}}
 const verbBank=()=>{const seen=new Set();return[...rows(VERBS),...load('aiverbs',[])].filter(r=>!seen.has(r[1])&&seen.add(r[1])).map(verbItem)};
-const valid=v=>v&&[v.kana,v.kanji,v.zh].every(s=>typeof s=='string')&&/^[ぁ-ゖー]+ます$/.test(v.kana)&&v.kanji.endsWith(v.kana.slice(-3))
- &&(v.group==1?/[いきぎしちにびみり]ます$/.test(v.kana):v.group==2?true:v.group==3&&/(し|き)ます$/.test(v.kana));
+const valid=v=>v&&[v.kana,v.kanji,v.zh].every(s=>typeof s=='string')&&/^[ぁ-ゖー]+ます$/.test(v.kana)&&v.kanji.endsWith('ます')
+ &&(v.group==1?/[いきぎしちにびみり]ます$/.test(v.kana)&&v.kanji.slice(-3)==v.kana.slice(-3):v.group==2?true:v.group==3&&/(し|き)ます$/.test(v.kana)&&/(し|き|来)ます$/.test(v.kanji));
+async function askGemini(key,prompt){
+ for(let t=0;;t++){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+  if(r.ok){const d=await r.json();return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''))}
+  if(r.status>=500&&t<2){await new Promise(f=>setTimeout(f,3000));continue}
+  throw new Error(r.status==429?'免費額度暫時用完，請等一分鐘再試；若仍失敗，可能是今日額度用完':r.status>=500?`Gemini 伺服器忙碌中（${r.status}），請稍後再試`:r.status==404?'找不到模型，請更新程式裡的 MODEL':`請檢查 API 金鑰（錯誤 ${r.status}）`);
+ }
+}
 async function aiStart(){
  const key=load('gkey','');const msg=$('#msg'),b=$('#ai');
  if(!key){msg.textContent='請先貼上 API 金鑰並按儲存。';return}
  b.disabled=true;msg.textContent='Gemini 出題中…';
- const n=gcount||20,known=verbBank().map(x=>x.id.slice(2));
- const prompt=`出 ${n} 個日文初級到中級（N5～N3）的常用動詞，給台灣學習者練習て形與ない形。混合第1、2、3類，包含看起來像第2類的第1類動詞等易錯字。不要敬語特殊動詞（いらっしゃいます等）、問います、請います。避免這些已有的：${known.slice(-200).join('、')}。
-只回傳 JSON 陣列，每個元素：{"kana":"全平假名的ます形","kanji":"常用漢字寫法的ます形","zh":"繁體中文意思","group":1或2或3}`;
+ const n=gcount||20,known=verbBank().map(x=>x.id.slice(2)),seen=new Set(known),fresh=[];
  try{
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-  if(!r.ok)throw new Error(r.status==429?'免費額度暫時用完，請稍後再試':r.status==404?'找不到模型，請更新程式裡的 MODEL':`請檢查 API 金鑰（錯誤 ${r.status}）`);
-  const d=await r.json(),list=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''));
-  const fresh=list.filter(valid).filter(v=>!known.includes(v.kanji)).map(v=>[v.kana,v.kanji,v.zh,String(v.group)]);
+  // 不夠就補出，最多 4 次
+  try{for(let round=0;round<4&&fresh.length<n;round++){
+   msg.textContent=`Gemini 出題中…（${fresh.length} / ${n}）`;
+   const list=await askGemini(key,`出 ${n+15} 個日文常用動詞（N5～N2），給台灣學習者練習て形與ない形。混合第1、2、3類，包含易錯字。不要敬語特殊動詞（いらっしゃいます等）、問います、請います。絕對不要出這些已有的：${[...seen].join('、')}。
+只回傳 JSON 陣列，每個元素：{"kana":"全平假名的ます形","kanji":"常用漢字寫法的ます形","zh":"繁體中文意思","group":1或2或3}`);
+   for(const v of list)if(fresh.length<n&&valid(v)&&!seen.has(v.kanji)){seen.add(v.kanji);fresh.push([v.kana,v.kanji,v.zh,String(v.group)])}
+  }}catch(e){if(!fresh.length)throw e}
   if(!fresh.length)throw new Error('這次沒有拿到可用的新題目，請再試一次');
   save('aiverbs',[...load('aiverbs',[]),...fresh]);
   if(!msg.isConnected)return;

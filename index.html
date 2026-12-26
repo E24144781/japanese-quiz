@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>日文單字練習 第11～13課</title>
+<title>日文單字文法練習 第11～13課</title>
 <style>
 :root{--bg:#e6f3fd;--card:#fff;--ink:#12365e;--sub:#52718f;--line:#a6cdec;--blue:#1b6ac0;--green:#178a46;--red:#d32f2f;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1a2c;--card:#172842;--ink:#e4f1ff;--sub:#9bbbd9;--line:#31537c;--blue:#6db6f7;--green:#4fd48a;--red:#ff7a70}}
@@ -29,7 +29,7 @@ li{margin-bottom:4px}
 </head>
 <body>
 <main>
-<h1>單字練習</h1>
+<h1>日文練習</h1>
 <div id="app"></div>
 </main>
 <script>
@@ -240,7 +240,8 @@ const btn=(label,on,act)=>`<button class="${on?'on':''}" aria-pressed="${!!on}" 
 function home(){
  G=null;
  const pool=W.filter(w=>lessons.includes(w.l)), wrong=load('wrong',{}), nw=W.filter(w=>wrong[w.id]).length;
- app.innerHTML=`<h2>範圍（可複選）</h2><div class="row">${['11','12','13'].map(l=>btn(`第${l}課`,lessons.includes(l),`pick('${l}')`)).join('')}</div>
+ if(cat)return gHome();
+ app.innerHTML=tabs()+`<h2>範圍（可複選）</h2><div class="row">${['11','12','13'].map(l=>btn(`第${l}課`,lessons.includes(l),`pick('${l}')`)).join('')}</div>
  <h2>題型</h2><div class="row">${btn('看中文打日文',mode=='type',"mode='type';home()")}${btn('看日文選中文',mode=='pick',"mode='pick';home()")}</div>
  ${lessons.length>1?`<h2>題數</h2><div class="row">${[0,10,20,30,50].map(n=>btn(n||'全部',count==n,`count=${n};home()`)).join('')}<input type="number" min="1" max="${pool.length}" placeholder="自訂題數" value="${[0,10,20,30,50].includes(count)?'':count}" onchange="count=Math.max(0,Math.floor(+this.value)||0);home()"></div>`:''}
  <button class="go on" onclick="start()" ${pool.length?'':'disabled'}>開始（${lessons.length>1&&count?Math.min(count,pool.length):pool.length} 題）</button>
@@ -301,7 +302,7 @@ const list=bad=>bad.length?`<ul>${bad.map(b=>`<li>${esc(b.q)}<br>你答：${esc(
 function finish(){
  const n=G.ok+G.bad.length;
  if(!n)return home();
- if(!G.saved){G.saved=true;const h=load('hist',[]);h.unshift({t:new Date().toLocaleString('zh-TW'),name:G.name,mode:mode=='type'?'打字':'選擇',ok:G.ok,bad:G.bad});save('hist',h.slice(0,30))}
+ if(!G.saved){G.saved=true;const h=load('hist',[]);h.unshift({t:new Date().toLocaleString('zh-TW'),name:G.name,mode:G.label||(mode=='type'?'打字':'選擇'),ok:G.ok,bad:G.bad});save('hist',h.slice(0,30))}
  app.innerHTML=`<div class="sheet">${G.ok} / ${n}</div><h2>本輪答錯</h2>${list(G.bad)}<button class="go on" onclick="home()">回首頁</button>`;
 }
 function history_(){
@@ -310,7 +311,150 @@ function history_(){
  <button class="go" id="clr">清除紀錄與錯題</button>`;
  let sure=false;$('#clr').onclick=e=>{if(!sure){sure=true;e.target.textContent='再按一次確定清除';return}save('hist',[]);save('wrong',{});history_()};
 }
+// 動詞：假名|漢字|中文|類別
+const VERBS=`みがきます|磨きます|刷|1
+すわります|座ります|坐|1
+あらいます|洗います|洗|1
+あつまります|集まります|聚集|1
+かします|貸します|借出|1
+てつだいます|手伝います|幫忙|1
+はります|貼ります|貼|1
+おします|押します|按|1
+ふきます|吹きます|吹|1
+すいます|吸います|抽、吸|1
+さわぎます|騒ぎます|吵鬧|1
+おきます|置きます|放置|1
+さわります|触ります|觸摸|1
+けします|消します|關掉|1
+たのみます|頼みます|請託|1
+わたります|渡ります|橫越|1
+かよいます|通います|定期往返|1
+ぬぎます|脱ぎます|脫|1
+たちます|立ちます|站起|1
+とおります|通ります|經過|1
+つります|釣ります|釣|1
+あまります|余ります|剩餘|1
+とまります|泊まります|投宿|1
+よみます|読みます|讀|1
+のみます|飲みます|喝|1
+あそびます|遊びます|玩|1
+しにます|死にます|死|1
+まちます|待ちます|等|1
+はなします|話します|說話|1
+いきます|行きます|去|1
+かえります|帰ります|回家|1
+はいります|入ります|進入|1
+きります|切ります|切、剪|1
+しります|知ります|知道|1
+あります|あります|有（事物）|1
+あびます|浴びます|淋浴|2
+みせます|見せます|給人看|2
+かけます|掛けます|掛|2
+あつめます|集めます|收集|2
+とめます|止めます|停|2
+しめます|閉めます|關（門窗）|2
+かたづけます|片付けます|整理|2
+すてます|捨てます|丟|2
+つけます|つけます|打開（電器）|2
+おくれます|遅れます|遲到|2
+しらせます|知らせます|通知|2
+きめます|決めます|決定|2
+きがえます|着替えます|換衣服|2
+みます|見ます|看|2
+います|います|在（人、動物）|2
+ねます|寝ます|睡覺|2
+おきます|起きます|起床|2
+かります|借ります|借入|2
+たります|足ります|足夠|2
+おります|降ります|下（車）|2
+おちます|落ちます|掉落|2
+きます|着ます|穿（上衣）|2
+できます|できます|會、能|2
+たべます|食べます|吃|2
+きます|来ます|來|3
+します|します|做|3
+べんきょうします|勉強します|讀書|3
+そうたいします|早退します|早退|3
+れんらくします|連絡します|聯絡|3
+もってきます|持ってきます|帶來|3`;
+function conj(v,g){
+ const s=v.slice(0,-2),h=s.slice(0,-1),c=s.slice(-1);
+ if(g==3){if(v.endsWith('します'))return[s+'て',s+'ない'];
+  if(s.endsWith('来'))return[s+'て',s+'ない'];return[s+'て',h+'こない']}
+ if(g==2)return[s+'て',s+'ない'];
+ if(v=='あります')return['あって','ない'];
+ const i='いきぎしちにびみり',k=i.indexOf(c);
+ const te=['って','いて','いで','して','って','んで','んで','んで','って'][k];
+ return[h+(v=='いきます'||v.endsWith('ていきます')||v.endsWith('行きます')?'って':te),h+'わかがさたなばまら'[k]+'ない'];
+}
+const CATS=['單字','動詞變化'];
+let cat=0,gcount=10;
+const rows=t=>t.split('\n').map(s=>s.split('|'));
+// ── Gemini 出題：AI 只出單字，て形・ない形由程式依規則計算 ──
+const MODEL='gemini-3.5-flash-lite';
+function verbItem([k,j,z,g]){const a=conj(k,g),b=conj(j,g),two=i=>a[i]+(b[i]!=a[i]?`（${b[i]}）`:'');return{id:'v:'+j,q:`${k}${j!=k?`（${j}）`:''}`,sub:z,te:[a[0],b[0]],nai:[a[1],b[1]],ans:`て形 ${two(0)}／ない形 ${two(1)}　第${'一二三'[g-1]}類`}}
+const verbBank=()=>{const seen=new Set();return[...rows(VERBS),...load('aiverbs',[])].filter(r=>!seen.has(r[1])&&seen.add(r[1])).map(verbItem)};
+const valid=v=>v&&[v.kana,v.kanji,v.zh].every(s=>typeof s=='string')&&/^[ぁ-ゖー]+ます$/.test(v.kana)&&v.kanji.endsWith(v.kana.slice(-3))
+ &&(v.group==1?/[いきぎしちにびみり]ます$/.test(v.kana):v.group==2?true:v.group==3&&/(し|き)ます$/.test(v.kana));
+async function aiStart(){
+ const key=load('gkey','');const msg=$('#msg'),b=$('#ai');
+ if(!key){msg.textContent='請先貼上 API 金鑰並按儲存。';return}
+ b.disabled=true;msg.textContent='Gemini 出題中…';
+ const n=gcount||20,known=verbBank().map(x=>x.id.slice(2));
+ const prompt=`出 ${n} 個日文初級到中級（N5～N3）的常用動詞，給台灣學習者練習て形與ない形。混合第1、2、3類，包含看起來像第2類的第1類動詞等易錯字。不要敬語特殊動詞（いらっしゃいます等）、問います、請います。避免這些已有的：${known.slice(-200).join('、')}。
+只回傳 JSON 陣列，每個元素：{"kana":"全平假名的ます形","kanji":"常用漢字寫法的ます形","zh":"繁體中文意思","group":1或2或3}`;
+ try{
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+  if(!r.ok)throw new Error(r.status==429?'免費額度暫時用完，請稍後再試':r.status==404?'找不到模型，請更新程式裡的 MODEL':`請檢查 API 金鑰（錯誤 ${r.status}）`);
+  const d=await r.json(),list=JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''));
+  const fresh=list.filter(valid).filter(v=>!known.includes(v.kanji)).map(v=>[v.kana,v.kanji,v.zh,String(v.group)]);
+  if(!fresh.length)throw new Error('這次沒有拿到可用的新題目，請再試一次');
+  save('aiverbs',[...load('aiverbs',[]),...fresh]);
+  if(!msg.isConnected)return;
+  G={q:shuffle(fresh.map(verbItem)),name:'動詞變化・Gemini 出題',label:'文法',i:0,ok:0,bad:[],done:false,saved:false};gAsk();
+ }catch(e){msg.textContent='出題失敗：'+e.message;b.disabled=false}
+}
+const tabs=()=>`<h2>練習項目</h2><div class="row">${CATS.map((c,i)=>btn(c,cat==i,`cat=${i};home()`)).join('')}</div>`;
+function gHome(){
+ const b=verbBank(),m=load('wrong',{}),nw=b.filter(x=>m[x.id]).length;
+ app.innerHTML=tabs()+`<h2>題數（題庫 ${b.length} 題）</h2><div class="row">${[5,10,20,0].filter(n=>n<b.length).map(n=>btn(n||'全部',gcount==n,`gcount=${n};home()`)).join('')}</div>
+ <button class="go on" onclick="gStart(false)">開始（${gcount?Math.min(gcount,b.length):b.length} 題）</button>
+ <button class="go" onclick="gStart(true)" ${nw?'':'disabled'}>複習錯題（${nw} 題）</button>
+ <button class="go" onclick="history_()">遊戲紀錄</button>
+ <h2>🤖 Gemini 出題</h2><input id="key" type="password" autocomplete="off" placeholder="貼上你的 Gemini API 金鑰" value="${esc(load('gkey',''))}">
+ <button class="go" onclick="save('gkey',$('#key').value.trim());$('#msg').textContent='金鑰已存在這個瀏覽器。'">儲存金鑰</button>
+ <button class="go on" id="ai" onclick="aiStart()">讓 Gemini 出 ${gcount||20} 題新動詞</button><p id="msg" aria-live="polite"></p>`;
+}
+function gStart(rev){
+ const m=load('wrong',{});let q=shuffle(verbBank());
+ if(rev)q=q.filter(x=>m[x.id]);else if(gcount)q=q.slice(0,gcount);
+ G={q,name:CATS[cat]+(rev?'・錯題複習':''),label:'文法',i:0,ok:0,bad:[],done:false,saved:false};gAsk();
+}
+const enter=(el,fn)=>el.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();fn()}};
+function gAsk(){
+ const x=G.q[G.i],field=(id,p)=>`<input id="${id}" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${p}" style="margin-bottom:8px">`;
+ G.done=false;
+ app.innerHTML=`<small>${G.name}｜第 ${G.i+1} / ${G.q.length} 題｜對 ${G.ok}　錯 ${G.bad.length}</small>
+ <div class="sheet" id="sheet" style="font-size:1.35rem">${esc(x.q)}${x.sub?`<br><small>${esc(x.sub)}</small>`:''}</div><div id="area"></div><div id="fb" aria-live="polite"></div><button class="go" onclick="finish()">結束本輪</button>`;
+ const area=$('#area'),mk=(t,fn,p=area)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>fn(b);p.append(b);return b};
+ if(x.te){
+  area.innerHTML=field('te','て形')+field('nai','ない形');const a=$('#te'),n=$('#nai');a.focus();
+  const send=()=>{if(a.value.trim()&&n.value.trim())gJudge(`て形 ${a.value}／ない形 ${n.value}`,x.te.includes(norm(a.value))&&x.nai.includes(norm(n.value)))};
+  enter(a,()=>n.focus());enter(n,send);mk('送出答案',send).className='go';
+ }
+}
+function gJudge(input,ok){
+ if(G.done)return;G.done=true;
+ const x=G.q[G.i],m=load('wrong',{});
+ if(ok){G.ok++;if(m[x.id]&&++m[x.id]>2)delete m[x.id]}
+ else{G.bad.push({q:x.q,you:input,a:x.ans});m[x.id]=1}
+ save('wrong',m);
+ document.querySelectorAll('#area button,#area input').forEach(e=>e.disabled=true);
+ $('#sheet').insertAdjacentHTML('beforeend',`<span class="mark ${ok?'good':''}">${ok?'○':'✕'}</span>`);
+ $('#fb').innerHTML=`<h2 class="${ok?'':'red'}">${ok?'答對了':'答錯了'}</h2><p class="${ok?'':'red'}">正確答案：<b>${esc(x.ans)}</b></p><button class="go on" id="next">${G.i+1<G.q.length?'下一題':'看結果'}</button>`;
+ const n=$('#next');n.onclick=()=>{++G.i<G.q.length?gAsk():finish()};n.focus();
+}
 home();
 </script>
 </body>
-</html></html></html>
+</html>
